@@ -119,10 +119,11 @@ kobj_reloc(kobj_t ko, uintptr_t relocbase, const void *data,
 		   | __SHIFTIN(__SHIFTOUT(addend, __BITS(10,1)), __BITS(30,21))
 		   | __SHIFTIN(__SHIFTOUT(addend, __BIT(11)), __BIT(20))
 		   | (addend & __BITS(19,12));
-		/* FALLTHROUGH */
+		*wwhere = addend | (*wwhere & 0xfff);
+		break;
 	case R_RISCV_HI20:	/* LUI/AUIPC (S + A - P) */
 	case R_RISCV_PCREL_HI20:	/* LUI/AUIPC (S + A - P) */
-		*wwhere = ((addend + 0x800) & 0xfffff000) & (*wwhere & 0xfff);
+		*wwhere = ((addend + 0x800) & 0xfffff000) | (*wwhere & 0xfff);
 		break;
 	case R_RISCV_PCREL_LO12_I:
 		*wwhere += (addend << 20);
